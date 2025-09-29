@@ -1,0 +1,12 @@
+{
+  "name": "react-csv-builder",
+  "version": "1.0.0",
+  "description": "Generate small React apps per-row from websites.csv and output /build/<domain>",
+  "main": "build.js",
+  "scripts": {
+    "start": "node build.js",
+    "dev": "node build.js"
+  },
+  "author": "",
+  "license": "MIT"
+}
