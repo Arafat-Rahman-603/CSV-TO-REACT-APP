@@ -1,19 +1,17 @@
-// build.js
+
 const fs = require("fs");
 const path = require("path");
 const { execSync } = require("child_process");
 const csv = require("csv-parser");
 
-const websites = [];
+const websites = []
 
-// --- utility: replace [[ Quick | Fast | Speedy ]] with first choice ---
 function processHeroText(text) {
   return text.replace(/\[\[([^\]]+)\]\]/, (m, g) => {
     return g.split("|").map(x => x.trim())[0];
   });
 }
 
-// --- Step 1: Read websites.csv ---
 function readCSV() {
   return new Promise((resolve, reject) => {
     fs.createReadStream("websites.csv")
@@ -23,8 +21,6 @@ function readCSV() {
       .on("error", (err) => reject(err));
   });
 }
-
-// --- Step 2: Generate Vite React App structure ---
 function createReactApp(domain, title, description, phone, address) {
   const appDir = path.join(__dirname, "build", domain);
 
@@ -32,7 +28,6 @@ function createReactApp(domain, title, description, phone, address) {
     fs.mkdirSync(appDir, { recursive: true });
   }
 
-  // package.json
   const pkg = {
     name: domain.replace(/\W+/g, "-"),
     private: true,
@@ -57,7 +52,6 @@ function createReactApp(domain, title, description, phone, address) {
     JSON.stringify(pkg, null, 2)
   );
 
-  // vite.config.js
   const viteConfig = `
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -69,7 +63,6 @@ export default defineConfig({
   `;
   fs.writeFileSync(path.join(appDir, "vite.config.js"), viteConfig);
 
-  // index.html
   const indexHtml = `
 <!DOCTYPE html>
 <html lang="en">
@@ -86,11 +79,9 @@ export default defineConfig({
   `;
   fs.writeFileSync(path.join(appDir, "index.html"), indexHtml);
 
-  // src folder
   const srcDir = path.join(appDir, "src");
   if (!fs.existsSync(srcDir)) fs.mkdirSync(srcDir);
 
-  // Hero.jsx
   const heroText = processHeroText("[[ Quick | Fast | Speedy ]] delivery service in dhaka.");
   const heroComp = `
 import React from "react";
@@ -100,7 +91,6 @@ export default function Hero() {
   `;
   fs.writeFileSync(path.join(srcDir, "Hero.jsx"), heroComp);
 
-  // Contact.jsx
   const contactComp = `
 import React from "react";
 export default function Contact() {
@@ -114,7 +104,6 @@ export default function Contact() {
   `;
   fs.writeFileSync(path.join(srcDir, "Contact.jsx"), contactComp);
 
-  // App.jsx
   const appComp = `
 import React from "react";
 import Hero from "./Hero";
@@ -131,7 +120,6 @@ export default function App() {
   `;
   fs.writeFileSync(path.join(srcDir, "App.jsx"), appComp);
 
-  // main.jsx
   const mainComp = `
 import React from "react";
 import ReactDOM from "react-dom/client";
@@ -148,7 +136,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   console.log(`✅ React app created for: ${domain}`);
 }
 
-// --- Step 3: Main ---
 (async function main() {
   await readCSV();
 
